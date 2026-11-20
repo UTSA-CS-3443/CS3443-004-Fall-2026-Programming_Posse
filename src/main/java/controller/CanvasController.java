@@ -1,0 +1,657 @@
+package controller;
+
+import javafx.fxml.FXML;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.ColorPicker;
+import javafx.scene.control.ListView;
+import javafx.scene.control.Slider;
+import javafx.scene.image.WritableImage;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+
+import model.DrawingHistory;
+import model.DrawingLayer;
+import javafx.scene.Scene;
+
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+import model.Canvas;
+
+import model.LayerManager;
+import model.Tool;
+
+import javafx.scene.control.ComboBox;
+import javafx.scene.shape.StrokeLineCap;
+import model.BrushType;
+import java.util.Random;
+
+public class CanvasController {
+
+    @FXML
+    private StackPane canvasContainer;
+
+    @FXML
+    private ListView<DrawingLayer> layerList;
+
+    @FXML
+    private Slider brushSizeSlider;
+
+    @FXML
+    private ColorPicker brushColorPicker;
+
+    private Canvas canvas;
+    private LayerManager layerManager;
+    private Tool selectedTool = Tool.PENCIL;
+    private Stage historyStage;
+    private ListView<String> historyListView;
+    private double startX;
+    private double startY;
+
+
+    public CanvasController() {
+    }
+
+    @FXML
+    public void initialize() {
+
+        int width = (int) canvasContainer.getPrefWidth();
+        int height = (int) canvasContainer.getPrefHeight();
+
+        canvas = new Canvas(
+                "Untitled",
+                width,
+                height,
+                Color.WHITE
+        );
+
+        layerManager = new LayerManager(width, height);
+
+        canvasContainer.setMinSize(width, height);
+        canvasContainer.setMaxSize(width, height);
+
+        refreshLayers();
+
+
+        brushColorPicker.setValue(Color.BLACK);
+        brushSizeSlider.setValue(5);
+
+
+        brushTypeSelector.getItems().addAll(BrushType.values());
+        brushTypeSelector.setValue(BrushType.ROUND);
+
+        brushTypeSelector.setOnAction(event -> {
+            selectedBrush = brushTypeSelector.getValue();
+        });
+
+
+        brushSizeSlider.valueProperty().addListener(
+                (observable, oldValue, newValue) -> {
+                    canvas.setBrushSize(newValue.intValue());
+                }
+        );
+
+
+        brushColorPicker.setOnAction(event -> {
+            canvas.setBrushColor(brushColorPicker.getValue());
+        });
+
+
+        layerList.getSelectionModel()
+                .selectedItemProperty()
+                .addListener((observable, oldLayer, newLayer) -> {
+
+                    if (newLayer != null) {
+                        layerManager.selectLayer(newLayer);
+                        refreshHistory();
+                    }
+                });
+
+
+        canvasContainer.setOnMousePressed(this::mousePressed);
+        canvasContainer.setOnMouseDragged(this::mouseDragged);
+        canvasContainer.setOnMouseReleased(this::mouseReleased);
+    }
+
+
+    private void refreshLayers() {
+
+        canvasContainer.getChildren().clear();
+
+        for (DrawingLayer layer : layerManager.getLayers()) {
+
+            layer.getDrawingSurface().setMouseTransparent(true);
+
+            canvasContainer.getChildren().add(
+                    layer.getDrawingSurface()
+            );
+        }
+
+        layerList.getItems().clear();
+
+
+        for (int i = layerManager.getLayers().size() - 1;
+             i >= 0; i--) {
+
+            layerList.getItems().add(
+                    layerManager.getLayers().get(i)
+            );
+        }
+
+        layerList.getSelectionModel().select(
+                layerManager.getActiveLayer()
+        );
+    }
+
+
+    @FXML
+    public void addLayer() {
+
+        layerManager.addLayer();
+        refreshLayers();
+    }
+
+
+    @FXML
+    public void deleteLayer() {
+
+        layerManager.deleteLayer();
+        refreshLayers();
+    }
+
+
+    @FXML
+    public void moveLayerUp() {
+
+        layerManager.moveLayerUp();
+        refreshLayers();
+    }
+
+
+    @FXML
+    public void moveLayerDown() {
+
+        layerManager.moveLayerDown();
+        refreshLayers();
+    }
+
+
+    @FXML
+    public void toggleLayerVisibility() {
+
+        layerManager.toggleVisibility();
+        refreshLayers();
+    }
+
+
+    @FXML
+    public void selectPencil() {
+        selectedTool = Tool.PENCIL;
+    }
+
+    @FXML
+    public void selectEraser() {
+        selectedTool = Tool.ERASER;
+    }
+
+    @FXML
+    public void selectCircle() {
+        selectedTool = Tool.CIRCLE;
+    }
+
+    @FXML
+    public void selectRectangle() {
+        selectedTool = Tool.RECTANGLE;
+    }
+
+    @FXML
+    public void selectEyedropper() {
+        selectedTool = Tool.EYEDROPPER;
+    }
+
+
+    private void mousePressed(MouseEvent event) {
+
+        DrawingLayer layer = layerManager.getActiveLayer();
+
+        if (layer == null || !layer.isVisible()) {
+            return;
+        }
+
+        startX = event.getX();
+        startY = event.getY();
+
+
+        if (selectedTool == Tool.PENCIL
+                || selectedTool == Tool.ERASER
+                || selectedTool == Tool.RECTANGLE
+                || selectedTool == Tool.CIRCLE) {
+
+            saveHistory();
+        }
+
+
+        if (selectedTool == Tool.EYEDROPPER) {
+
+            int x = (int) startX;
+            int y = (int) startY;
+
+            if (x >= 0 && x < canvas.getWidth()
+                    && y >= 0 && y < canvas.getHeight()) {
+
+                WritableImage image =
+                        canvasContainer.snapshot(null, null);
+
+                Color color = image.getPixelReader().getColor(x, y);
+
+                canvas.setBrushColor(color);
+                brushColorPicker.setValue(color);
+            }
+        }
+
+
+        else if (selectedTool == Tool.PENCIL) {
+
+            drawBrush(startX, startY);
+        }
+
+
+        else if (selectedTool == Tool.ERASER) {
+
+            eraseAt(startX, startY);
+        }
+    }
+
+
+    private void mouseDragged(MouseEvent event) {
+
+        DrawingLayer layer = layerManager.getActiveLayer();
+
+        if (layer == null || !layer.isVisible()) {
+            return;
+        }
+
+        double x = event.getX();
+        double y = event.getY();
+
+
+        if (selectedTool == Tool.PENCIL) {
+
+            drawBrushLine(
+                    startX,
+                    startY,
+                    x,
+                    y
+            );
+
+            startX = x;
+            startY = y;
+        }
+
+
+        else if (selectedTool == Tool.ERASER) {
+
+            double distance = Math.hypot(
+                    x - startX,
+                    y - startY
+            );
+
+            int steps = Math.max(
+                    1,
+                    (int) Math.ceil(distance)
+            );
+
+            for (int i = 0; i <= steps; i++) {
+
+                double px = startX + (x - startX) * i / steps;
+                double py = startY + (y - startY) * i / steps;
+
+                eraseAt(px, py);
+            }
+
+            startX = x;
+            startY = y;
+        }
+    }
+
+
+    private void eraseAt(double x, double y) {
+
+        DrawingLayer layer = layerManager.getActiveLayer();
+
+        GraphicsContext gc = layer.getGraphicsContext();
+
+        double size = canvas.getBrushSize();
+
+        gc.clearRect(
+                x - size / 2,
+                y - size / 2,
+                size,
+                size
+        );
+    }
+
+
+    private void mouseReleased(MouseEvent event) {
+
+        DrawingLayer layer = layerManager.getActiveLayer();
+
+        if (layer == null || !layer.isVisible()) {
+            return;
+        }
+
+        double x = event.getX();
+        double y = event.getY();
+
+        double left = Math.min(startX, x);
+        double top = Math.min(startY, y);
+
+        double width = Math.abs(x - startX);
+        double height = Math.abs(y - startY);
+
+        GraphicsContext gc = layer.getGraphicsContext();
+
+        gc.setStroke(canvas.getBrushColor());
+        gc.setLineWidth(canvas.getBrushSize());
+
+        if (selectedTool == Tool.RECTANGLE) {
+
+            gc.strokeRect(left, top, width, height);
+
+        } else if (selectedTool == Tool.CIRCLE) {
+
+            double size = Math.min(width, height);
+
+            gc.strokeOval(left, top, size, size);
+        }
+
+        refreshHistory();
+    }
+
+    @FXML
+    public void clearCanvas() {
+
+        DrawingLayer layer = layerManager.getActiveLayer();
+
+        if (layer == null || !layer.isVisible()) {
+            return;
+        }
+
+
+        saveHistory("Clear Canvas");
+
+        GraphicsContext gc = layer.getGraphicsContext();
+
+        gc.clearRect(
+                0,
+                0,
+                layer.getDrawingSurface().getWidth(),
+                layer.getDrawingSurface().getHeight()
+        );
+
+        refreshHistory();
+    }
+
+
+    @FXML
+    public void undo() {
+
+        DrawingLayer layer = layerManager.getActiveLayer();
+
+        if (layer == null) {
+            return;
+        }
+
+        WritableImage currentImage =
+                layer.getDrawingSurface().snapshot(null, null);
+
+        WritableImage previousImage =
+                layer.getHistory().undo(currentImage);
+
+        restoreImage(previousImage);
+
+        refreshHistory();
+    }
+
+    @FXML
+    public void redo() {
+
+        DrawingLayer layer = layerManager.getActiveLayer();
+
+        if (layer == null) {
+            return;
+        }
+
+        WritableImage currentImage =
+                layer.getDrawingSurface().snapshot(null, null);
+
+        WritableImage nextImage =
+                layer.getHistory().redo(currentImage);
+
+        restoreImage(nextImage);
+
+        refreshHistory();
+    }
+
+    @FXML
+    public void openHistory() {
+
+
+        if (historyStage != null) {
+            historyStage.toFront();
+            return;
+        }
+
+        historyStage = new Stage();
+        historyStage.setTitle("Drawing History");
+
+        historyListView = new ListView<>();
+
+        VBox layout = new VBox(10);
+        layout.setStyle("-fx-padding: 10;");
+
+        layout.getChildren().add(historyListView);
+
+        Scene scene = new Scene(layout, 300, 400);
+
+        historyStage.setScene(scene);
+
+        historyStage.setOnHidden(event -> {
+            historyStage = null;
+            historyListView = null;
+        });
+
+        refreshHistory();
+
+        historyStage.show();
+    }
+
+    @FXML
+    private ComboBox<BrushType> brushTypeSelector;
+
+    private BrushType selectedBrush = BrushType.ROUND;
+    private Random random = new Random();
+
+
+    private void refreshHistory() {
+
+        if (historyListView == null) {
+            return;
+        }
+
+        DrawingLayer layer = layerManager.getActiveLayer();
+
+        if (layer == null) {
+            historyListView.getItems().clear();
+            return;
+        }
+
+        historyListView.getItems().setAll(
+                layer.getHistory().getHistoryList()
+        );
+
+
+        for (int i = 0; i < historyListView.getItems().size(); i++) {
+
+            String item = historyListView.getItems().get(i);
+
+            if (item.endsWith("(Current)")) {
+                historyListView.getSelectionModel().select(i);
+                historyListView.scrollTo(i);
+                break;
+            }
+        }
+    }
+
+    private void saveHistory() {
+
+        if (selectedTool == Tool.PENCIL) {
+
+            saveHistory(selectedBrush.toString() + " Brush");
+
+        } else {
+
+            saveHistory(selectedTool.toString());
+        }
+    }
+
+    private void saveHistory(String action) {
+
+        DrawingLayer layer = layerManager.getActiveLayer();
+
+        if (layer == null) {
+            return;
+        }
+
+        WritableImage image = layer.getDrawingSurface()
+                .snapshot(null, null);
+
+        layer.getHistory().saveState(image, action);
+    }
+
+
+    private void restoreImage(WritableImage image) {
+
+        DrawingLayer layer = layerManager.getActiveLayer();
+
+        if (layer == null || image == null) {
+            return;
+        }
+
+        GraphicsContext gc = layer.getGraphicsContext();
+
+        gc.clearRect(
+                0,
+                0,
+                layer.getDrawingSurface().getWidth(),
+                layer.getDrawingSurface().getHeight()
+        );
+
+        gc.drawImage(image, 0, 0);
+    }
+
+    private void drawBrush(double x, double y) {
+
+        DrawingLayer layer = layerManager.getActiveLayer();
+
+        if (layer == null || !layer.isVisible()) {
+            return;
+        }
+
+        GraphicsContext gc = layer.getGraphicsContext();
+
+        double size = canvas.getBrushSize();
+        Color color = canvas.getBrushColor();
+
+        switch (selectedBrush) {
+
+            case ROUND:
+
+                gc.setFill(color);
+
+                gc.fillOval(
+                        x - size / 2,
+                        y - size / 2,
+                        size,
+                        size
+                );
+                break;
+
+            case SQUARE:
+
+                gc.setFill(color);
+
+                gc.fillRect(
+                        x - size / 2,
+                        y - size / 2,
+                        size,
+                        size
+                );
+                break;
+
+            case MARKER:
+
+                gc.setFill(new Color(
+                        color.getRed(),
+                        color.getGreen(),
+                        color.getBlue(),
+                        0.3
+                ));
+
+                gc.fillOval(
+                        x - size / 2,
+                        y - size / 2,
+                        size,
+                        size
+                );
+                break;
+
+            case SPRAY:
+
+                gc.setFill(color);
+
+                for (int i = 0; i < size * 2; i++) {
+
+                    double offsetX =
+                            (random.nextDouble() - 0.5) * size;
+
+                    double offsetY =
+                            (random.nextDouble() - 0.5) * size;
+
+                    if (offsetX * offsetX + offsetY * offsetY
+                            <= (size / 2) * (size / 2)) {
+
+                        gc.fillOval(
+                                x + offsetX,
+                                y + offsetY,
+                                1.5,
+                                1.5
+                        );
+                    }
+                }
+                break;
+        }
+    }
+
+    private void drawBrushLine(double x1, double y1,
+                               double x2, double y2) {
+
+        double distance = Math.hypot(
+                x2 - x1,
+                y2 - y1
+        );
+
+        int steps = Math.max(
+                1,
+                (int) Math.ceil(distance)
+        );
+
+        for (int i = 0; i <= steps; i++) {
+
+            double x = x1 + (x2 - x1) * i / steps;
+            double y = y1 + (y2 - y1) * i / steps;
+
+            drawBrush(x, y);
+        }
+    }
+}

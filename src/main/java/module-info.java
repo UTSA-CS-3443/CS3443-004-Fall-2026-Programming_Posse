@@ -4,5 +4,8 @@ module com.example.painterly {
 
 
     opens com.example.painterly to javafx.fxml;
+
+    opens controller to javafx.fxml;
+
     exports com.example.painterly;
 }
