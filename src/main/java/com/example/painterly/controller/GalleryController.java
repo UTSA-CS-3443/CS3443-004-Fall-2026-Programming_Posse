@@ -1,0 +1,270 @@
+package com.example.painterly.controller;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+
+import javafx.stage.Stage;
+import javafx.stage.FileChooser;
+
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.TextField;
+import javafx.scene.control.Label;
+import javafx.scene.layout.TilePane;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Button;
+import javafx.scene.layout.VBox;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.layout.StackPane;
+import java.nio.file.Paths;
+
+//import model.Drawing;
+//import model.Gallery;
+import com.example.painterly.model.Drawing;
+import com.example.painterly.model.Gallery;
+
+import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
+import java.util.List;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.util.UUID;
+import javafx.geometry.Pos;
+
+public class GalleryController {
+    @FXML
+    private Button optionsButton;
+    private ContextMenu optionsMenu;
+    @FXML
+    private TextField searchField;
+    @FXML
+    private ComboBox<String> sortComboBox;
+    @FXML
+    private Button viewMoreButton;
+    @FXML
+    private VBox optionsPanel;
+    @FXML
+    private Button exportDrawing;
+    @FXML
+    private Button importDrawing;
+    @FXML
+    private Button deleteDrawing;
+    @FXML
+    private TilePane galleryDrawings;
+    @FXML
+    private Button backButton;
+    @FXML
+
+
+    //Gallery Object manages collection of the drawings
+    private Gallery gallery;
+    private Drawing selectedDrawing;
+    //track the drawings displayed
+    private int currentNum = 0;
+    //how many appear at a time
+    private final int drawingDisplayed = 6;
+
+    private VBox selectedCard;
+
+@FXML
+public void initialize() {
+
+gallery = new Gallery();
+    //hides dropdown menu
+    optionsPanel.setVisible(false);
+    optionsPanel.setManaged(false);
+    //Drop down placement
+    StackPane.setAlignment(optionsPanel, Pos.TOP_RIGHT);
+    //user cant export or delete without selecting the drawing
+    exportDrawing.setDisable(true);
+    deleteDrawing.setDisable(true);
+    importDrawing.setDisable(false);
+
+    sortComboBox.getItems().addAll(
+            "Search images",
+            "Alphabetical [A-Z]",
+            "Newest",
+            "Oldest"
+    );
+    sortComboBox.setValue("Newest");
+    //create part to for refreshing whenever text of searchbar changes
+    searchField.textProperty().addListener(
+            (observable, oldValue, newValue) -> {
+                currentNum = 0;
+                clearSelection();
+                refreshGallery();
+            }
+    );
+    refreshGallery();
+}
+@FXML
+private void handleOptions(){
+    boolean showMenu = !optionsPanel.isVisible();
+    optionsPanel.setVisible(showMenu);
+    optionsPanel.setManaged(showMenu);
+}
+//These next few section are handlers for Import, Export, and Delete, back button and viewmore (Hopefully)
+    @FXML
+    private void handleImport(){
+    FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Import");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+            "PNG Images", "*.png")
+        );
+        File selectedFile = fileChooser.showOpenDialog(galleryDrawings.getScene().getWindow()
+                );
+        if (selectedFile == null){
+        return;
+    }
+        try{
+            Path drawingFolder = Paths.get(System.getProperty("user.home"), "Painterly", "Drawings");
+            Files.createDirectories(drawingFolder);
+            String fileName = UUID.randomUUID() + ".png";
+            Path savedFile = drawingFolder.resolve(fileName);
+            Files.copy(selectedFile.toPath(), savedFile);
+
+            String drawingName = selectedFile.getName().replaceFirst("(?i)\\.png$","");
+                    Drawing importedDrawing = new Drawing(drawingName, LocalDate.now(),savedFile.toString()
+                    );
+                    gallery.addDrawing(importedDrawing);
+                    currentNum = 0;
+                    refreshGallery();
+
+                    //must close the panel once its imported
+                    optionsPanel.setVisible(false);
+                    optionsPanel.setVisible(false);
+
+    }catch(IOException e){
+       e.printStackTrace();
+    }
+}
+
+    @FXML
+    private void handleExport() {
+        if (selectedDrawing == null) {
+            return;
+        }
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Export");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+                        "PNG Images", "*.png"
+                )
+        );
+        fileChooser.setInitialFileName(selectedDrawing.getName() + ".png"
+        );
+        File location = fileChooser.showSaveDialog(galleryDrawings.getScene().getWindow());
+        if (location == null) {
+            return;
+        }
+        try {
+            Files.copy(Paths.get(selectedDrawing.getFilePath()), location.toPath(), StandardCopyOption.REPLACE_EXISTING);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    @FXML
+    private void handleDelete(){
+    if(selectedDrawing == null) {
+    return;
+    }
+   gallery.removeDrawing(selectedDrawing);
+    clearSelection();
+    refreshGallery();
+    optionsPanel.setVisible(false);
+    optionsPanel.setVisible(false);
+    }
+    //selects drawing when clicked on.
+    private void selectDrawing(Drawing drawing, VBox card) {
+        if (selectedDrawing != null) {
+            selectedCard.setStyle("");
+        }
+        //tells gallery to remember the selected image(card in this case)
+        selectedDrawing = drawing;
+        selectedCard = card;
+        selectedCard.setStyle(
+                "-fx-border-color: #6C63FF;" + "-fx-border-width: 2;" + "-fx-border-radius: 5;" + "-fx-padding: 5;"
+        );
+        exportDrawing.setDisable(false);
+        deleteDrawing.setDisable(false);
+    }
+
+    //this section clears the selection from the drawing area
+    private void clearSelection(){
+if(selectedCard != null){
+selectedCard.setStyle("");
+}
+selectedDrawing = null;
+selectedCard = null;
+
+exportDrawing.setDisable(true);
+deleteDrawing.setDisable(true);
+    }
+    //this part Handles the sorting changes and such
+    @FXML
+    private void handleSort() {
+        currentNum = 0;
+        clearSelection();
+        refreshGallery();
+    }
+    //this part handles the search changes and such
+    @FXML
+    private void handleSearch() {
+        currentNum = 0;
+        clearSelection();
+        refreshGallery();
+    }
+    //this section is the refreshgallery method for all the above stuff
+    private void refreshGallery() {
+        galleryDrawings.getChildren().clear();
+        List<Drawing> drawings = gallery.sortDrawings(sortComboBox.getValue());
+        String search = searchField.getText();
+        if (search != null && !search.trim().isEmpty()) {
+            drawings.removeIf(drawing -> !drawing.getName().toLowerCase().contains(search.trim().toLowerCase())
+            );
+        }
+        int endNum = Math.min(currentNum + drawingDisplayed, drawings.size()
+        );
+        for (int i = currentNum; i < endNum; i++) {
+            Drawing drawing = drawings.get(i);
+            VBox card = new VBox(5);
+            Label nameLabel = new Label(drawing.getName());
+            Label dateLabel = new Label(drawing.getDate().toString()
+            );
+            card.getChildren().addAll(
+                    nameLabel,
+                    dateLabel
+            );
+            card.setPrefWidth(100);
+            card.setPrefHeight(100);
+            card.setAlignment(Pos.CENTER);
+            card.setOnMouseClicked(event -> {
+                selectDrawing(drawing, card);
+                if (event.getClickCount() == 2) {
+                    openDrawing(drawing);
+                }
+            });
+            galleryDrawings.getChildren().add(card);
+        }
+        viewMoreButton.setDisable(endNum >= drawings.size());
+    }
+    //this handles the viewMore method
+    @FXML
+    private void handleViewMore(){
+    currentNum += drawingDisplayed;
+    refreshGallery();
+}
+//this section needs to be worked out with the Welcome Screen
+    @FXML
+    private void handleBack(){
+}
+    //this part also needs to be worked out with the CanvasController section
+    @FXML
+    private void openDrawing(Drawing drawing) {
+        }
+
+}
+
+
+
