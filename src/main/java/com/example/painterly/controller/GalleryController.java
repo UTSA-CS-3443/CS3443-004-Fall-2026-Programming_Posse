@@ -1,4 +1,4 @@
-package com.example.paint.controller;
+package com.example.painterly.controller;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 
