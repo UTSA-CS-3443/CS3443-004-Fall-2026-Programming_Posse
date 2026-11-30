@@ -32,6 +32,17 @@ import javafx.stage.FileChooser;
 import javax.imageio.ImageIO;
 import java.io.File;
 
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.transform.Scale;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import javafx.scene.image.Image;
+import com.example.painterly.model.Drawing;
+
 public class CanvasController {
 
     @FXML
@@ -53,6 +64,7 @@ public class CanvasController {
     private ListView<String> historyListView;
     private double startX;
     private double startY;
+    private File currentFile = null;
 
 
     public CanvasController() {
@@ -78,10 +90,8 @@ public class CanvasController {
 
         refreshLayers();
 
-
         brushColorPicker.setValue(Color.BLACK);
         brushSizeSlider.setValue(5);
-
 
         brushTypeSelector.getItems().addAll(BrushType.values());
         brushTypeSelector.setValue(BrushType.ROUND);
@@ -90,18 +100,15 @@ public class CanvasController {
             selectedBrush = brushTypeSelector.getValue();
         });
 
-
         brushSizeSlider.valueProperty().addListener(
                 (observable, oldValue, newValue) -> {
                     canvas.setBrushSize(newValue.intValue());
                 }
         );
 
-
         brushColorPicker.setOnAction(event -> {
             canvas.setBrushColor(brushColorPicker.getValue());
         });
-
 
         layerList.getSelectionModel()
                 .selectedItemProperty()
@@ -113,10 +120,65 @@ public class CanvasController {
                     }
                 });
 
-
         canvasContainer.setOnMousePressed(this::mousePressed);
         canvasContainer.setOnMouseDragged(this::mouseDragged);
         canvasContainer.setOnMouseReleased(this::mouseReleased);
+
+
+
+        canvasContainer.getTransforms().add(zoomTransform);
+
+        zoomSlider.valueProperty().addListener(
+                (observable, oldValue, newValue) -> {
+                    updateZoom(newValue.doubleValue());
+                }
+        );
+
+        updateZoom(100);
+    }
+
+    private void updateZoom(double percentage) {
+
+        double scale = percentage / 100.0;
+
+        zoomTransform.setX(scale);
+        zoomTransform.setY(scale);
+
+        zoomLabel.setText((int) percentage + "%");
+
+        canvasScrollPane.requestLayout();
+    }
+
+
+    @FXML
+    private void zoomIn() {
+
+        zoomSlider.setValue(zoomSlider.getValue() + 25);
+    }
+
+
+    @FXML
+    private void zoomOut() {
+
+        zoomSlider.setValue(zoomSlider.getValue() - 25);
+    }
+
+
+    @FXML
+    private void fitCanvas() {
+
+        double availableWidth =
+                canvasScrollPane.getViewportBounds().getWidth();
+
+        double availableHeight =
+                canvasScrollPane.getViewportBounds().getHeight();
+
+        double scaleX = availableWidth / canvas.getWidth();
+        double scaleY = availableHeight / canvas.getHeight();
+
+        double scale = Math.min(scaleX, scaleY);
+
+        zoomSlider.setValue(scale * 100);
     }
 
 
@@ -675,6 +737,12 @@ public class CanvasController {
             canvas.setHeight(height);
             canvas.setBackgroundColor(background);
 
+            canvasContainer.setPrefSize(width, height);
+            canvasContainer.setMinSize(width, height);
+            canvasContainer.setMaxSize(width, height);
+
+            layerManager.resizeLayers(width, height);
+
             canvasContainer.setStyle(
                     "-fx-background-color: " +
                             String.format("#%02X%02X%02X",
@@ -682,6 +750,8 @@ public class CanvasController {
                                     (int)(background.getGreen() * 255),
                                     (int)(background.getBlue() * 255))
             );
+
+            canvasContainer.requestLayout();
         });
 
         Stage stage = new Stage();
@@ -692,9 +762,20 @@ public class CanvasController {
 
     @FXML
     private void handleBack() throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/com/example/painterly/welcome-view.fxml"));
 
-        canvasContainer.getScene().setRoot(root);
+        Parent root = FXMLLoader.load(
+                getClass().getResource("/com/example/painterly/welcome-view.fxml")
+        );
+
+        Stage stage = (Stage) canvasContainer.getScene().getWindow();
+
+        stage.setMinWidth(0);
+        stage.setMinHeight(0);
+
+        stage.setScene(new Scene(root, 600, 500));
+
+        stage.sizeToScene();
+        stage.centerOnScreen();
     }
 
     /**
@@ -703,6 +784,7 @@ public class CanvasController {
      */
     @FXML
     private void handleSave() throws IOException {
+
         FileChooser fileChooser = new FileChooser();
         fileChooser.setTitle("Save Drawing");
 
@@ -710,18 +792,127 @@ public class CanvasController {
                 new FileChooser.ExtensionFilter("PNG Files", "*.png")
         );
 
-        fileChooser.setInitialFileName("Untitled.png");
+        if (currentFile != null) {
+            fileChooser.setInitialFileName(currentFile.getName());
+        } else {
+            fileChooser.setInitialFileName("Untitled.png");
+        }
 
         File file = fileChooser.showSaveDialog(
                 canvasContainer.getScene().getWindow()
         );
 
         if (file != null) {
-            WritableImage image = canvasContainer.snapshot(null, null);
 
-            ImageIO.write(SwingFXUtils.fromFXImage(image, null), "png", file);
+            saveDrawingToFile(file);
+
+            currentFile = file;
         }
     }
+
+    @FXML
+    private void handleQuickSave() throws IOException {
+
+        if (currentFile == null) {
+
+            handleSave();
+
+        } else {
+
+            saveDrawingToFile(currentFile);
+        }
+    }
+
+    private void saveDrawingToFile(File file) throws IOException {
+
+        // Save without applying the current zoom level
+        javafx.scene.SnapshotParameters parameters =
+                new javafx.scene.SnapshotParameters();
+
+        parameters.setTransform(new Scale(
+                1.0 / zoomTransform.getX(),
+                1.0 / zoomTransform.getY()
+        ));
+
+        WritableImage image = canvasContainer.snapshot(parameters, null);
+
+        ImageIO.write(
+                SwingFXUtils.fromFXImage(image, null),
+                "png",
+                file
+        );
+
+        // Save a copy to the gallery
+        Path drawingFolder = Paths.get(
+                System.getProperty("user.home"),
+                "Painterly",
+                "Drawings"
+        );
+
+        Files.createDirectories(drawingFolder);
+
+        Path savedFile = drawingFolder.resolve(file.getName());
+
+        if (!file.toPath().toAbsolutePath().normalize()
+                .equals(savedFile.toAbsolutePath().normalize())) {
+
+            Files.copy(
+                    file.toPath(),
+                    savedFile,
+                    StandardCopyOption.REPLACE_EXISTING
+            );
+        }
+    }
+
+    public void loadDrawing(Drawing drawing) throws IOException {
+
+        // Load the saved image
+        File file = new File(drawing.getFilePath());
+
+        Image image = new Image(file.toURI().toString());
+
+        if (image.isError()) {
+            throw new IOException("Unable to load drawing.");
+        }
+
+        int width = (int) image.getWidth();
+        int height = (int) image.getHeight();
+
+        // Update canvas information
+        canvas.setName(drawing.getName());
+        canvas.setWidth(width);
+        canvas.setHeight(height);
+
+        // Resize the canvas container
+        canvasContainer.setPrefSize(width, height);
+        canvasContainer.setMinSize(width, height);
+        canvasContainer.setMaxSize(width, height);
+
+        // Create a layer for the saved drawing
+        layerManager = new LayerManager(width, height);
+
+        refreshLayers();
+
+        // Draw the saved image onto the active layer
+        DrawingLayer layer = layerManager.getActiveLayer();
+
+        GraphicsContext gc = layer.getGraphicsContext();
+
+        gc.drawImage(image, 0, 0);
+
+        currentFile = file;
+    }
+
+    @FXML
+    private ScrollPane canvasScrollPane;
+
+    @FXML
+    private Slider zoomSlider;
+
+    @FXML
+    private Label zoomLabel;
+
+    private final Scale zoomTransform = new Scale(1, 1, 0, 0);
 
 
 }

@@ -19,6 +19,8 @@ import java.util.ArrayList;
 import com.example.painterly.model.Drawing;
 import com.example.painterly.model.Gallery;
 //import com.example.painterly.com.example.painterly.controller.CanvasController;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
 
 
 import java.nio.file.StandardCopyOption;
@@ -30,6 +32,9 @@ import java.nio.file.Path;
 import java.nio.file.Files;
 import java.util.UUID;
 import javafx.geometry.Pos;
+
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 public class GalleryController {
     @FXML
@@ -223,37 +228,70 @@ public class GalleryController {
 
     //this section is the refreshgallery method for all the above stuff
     private void refreshGallery() {
+
         galleryDrawings.getChildren().clear();
-        List<Drawing> drawings = new ArrayList<>(gallery.sortDrawings(sortComboBox.getValue())
+
+        List<Drawing> drawings = new ArrayList<>(
+                gallery.sortDrawings(sortComboBox.getValue())
         );
+
         String search = searchField.getText();
+
         if (search != null && !search.trim().isEmpty()) {
-            drawings.removeIf(drawing -> !drawing.getName().toLowerCase().contains(search.trim().toLowerCase())
+            drawings.removeIf(drawing ->
+                    !drawing.getName().toLowerCase()
+                            .contains(search.trim().toLowerCase())
             );
         }
-        int endNum = Math.min(currentNum + drawingDisplayed, drawings.size()
+
+        int endNum = Math.min(
+                currentNum + drawingDisplayed, drawings.size()
         );
+
         for (int i = currentNum; i < endNum; i++) {
+
             Drawing drawing = drawings.get(i);
+
             VBox card = new VBox(5);
-            Label nameLabel = new Label(drawing.getName());
-            Label dateLabel = new Label(drawing.getDate().toString()
+
+            // Image Preview
+            Image image = new Image(
+                    new File(drawing.getFilePath()).toURI().toString()
             );
+
+            ImageView preview = new ImageView(image);
+
+            preview.setFitWidth(150);
+            preview.setFitHeight(110);
+            preview.setPreserveRatio(true);
+            preview.setSmooth(true);
+
+            // Drawing Information
+            Label nameLabel = new Label(drawing.getName());
+            Label dateLabel = new Label(drawing.getDate().toString());
+
             card.getChildren().addAll(
+                    preview,
                     nameLabel,
                     dateLabel
             );
-            card.setPrefWidth(100);
-            card.setPrefHeight(100);
+
+            card.setPrefWidth(165);
+            card.setPrefHeight(160);
             card.setAlignment(Pos.CENTER);
+
             card.setOnMouseClicked(event -> {
+
                 selectDrawing(drawing, card);
+
                 if (event.getClickCount() == 2) {
                     openDrawing(drawing);
                 }
             });
+
             galleryDrawings.getChildren().add(card);
         }
+
         viewMoreButton.setDisable(endNum >= drawings.size());
     }
 
@@ -280,15 +318,35 @@ public class GalleryController {
     //rn it just creates a new canvas everytime, so new method is needed for working with Gallery
     @FXML
     private void openDrawing(Drawing drawing) {
+
         try {
+
             FXMLLoader loader = new FXMLLoader(
-                    //check this and make sure it works
-                    getClass().getResource("/com/example/painterly/Canvas.fxml")
+                    getClass().getResource(
+                            "/com/example/painterly/Canvas.fxml"
+                    )
             );
+
             Parent root = loader.load();
+
             CanvasController controller = loader.getController();
-            //controller.loadDrawing(drawing);
-            backButton.getScene().setRoot(root);
+
+            // Load the selected drawing
+            controller.loadDrawing(drawing);
+
+            // Open the canvas window
+            Stage stage = (Stage) backButton.getScene().getWindow();
+
+            stage.setScene(new Scene(root, 1100, 700));
+
+            stage.setWidth(1120);
+            stage.setHeight(780);
+
+            stage.setMinWidth(1120);
+            stage.setMinHeight(780);
+
+            stage.centerOnScreen();
+
         } catch (IOException e) {
             e.printStackTrace();
         }

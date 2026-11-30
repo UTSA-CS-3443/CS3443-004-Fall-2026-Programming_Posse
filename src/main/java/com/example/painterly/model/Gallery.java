@@ -2,13 +2,19 @@ package com.example.painterly.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.io.File;
+import java.time.LocalDate;
+import java.time.Instant;
+import java.time.ZoneId;
+
+
 public class Gallery {
     //stores all saved drawings into Gallery
     private List<Drawing> drawings;
 
     public Gallery() {
-        //creates empty collection of drawings
         drawings = new ArrayList<>();
+        loadSavedDrawings();
     }
 
     //returns collection of saved drawing
@@ -26,25 +32,13 @@ public class Gallery {
         }
     }
 
-    //removes drawing from Gallery Collection
     public void removeDrawing(Drawing drawing) {
-        drawings.remove(drawing);
-    }
 
-    //Search for drawings in Gallery
-    public List<Drawing> searchDrawing(String name) {
-        List<Drawing> foundImage = new ArrayList<>();
+        File file = new File(drawing.getFilePath());
 
-        if(name == null || name.trim().isEmpty()){
-            return loadDrawing();
+        if (!file.exists() || file.delete()) {
+            drawings.remove(drawing);
         }
-        for (int i = 0; i < drawings.size(); i++) {
-            Drawing drawing = drawings.get(i);
-            if (drawing.getName().toLowerCase().contains(name.toLowerCase())) {
-                foundImage.add(drawing);
-            }
-        }
-        return foundImage;
     }
 
     //added sort drawings section to Gallery (seperate dropdown)
@@ -94,6 +88,44 @@ public class Gallery {
             foundImage.add(drawings.get(startNum + i));
         }
         return foundImage;
+    }
+
+    private void loadSavedDrawings() {
+
+        File folder = new File(
+                System.getProperty("user.home"),
+                "Painterly/Drawings"
+        );
+
+        folder.mkdirs();
+
+        File[] files = folder.listFiles();
+
+        if (files != null) {
+
+            for (File file : files) {
+
+                if (file.isFile() &&
+                        file.getName().toLowerCase().endsWith(".png")) {
+
+                    String name = file.getName().replaceFirst(
+                            "(?i)\\.png$", ""
+                    );
+
+                    LocalDate date = Instant.ofEpochMilli(file.lastModified())
+                            .atZone(ZoneId.systemDefault())
+                            .toLocalDate();
+
+                    Drawing drawing = new Drawing(
+                            name,
+                            date,
+                            file.getAbsolutePath()
+                    );
+
+                    drawings.add(drawing);
+                }
+            }
+        }
     }
 }
 

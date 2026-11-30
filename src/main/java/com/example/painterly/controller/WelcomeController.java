@@ -5,6 +5,8 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.stage.Stage;
+import javafx.scene.Scene;
 
 import java.io.IOException;
 
@@ -30,9 +32,22 @@ public class WelcomeController {
      */
     @FXML
     private void handleNewPaint() throws IOException {
-        Parent root = FXMLLoader.load(getClass().getResource("/com/example/painterly/Canvas.fxml"));
 
-        newPaintButton.getScene().setRoot(root);
+        Parent root = FXMLLoader.load(
+                getClass().getResource("/com/example/painterly/Canvas.fxml")
+        );
+
+        Stage stage = (Stage) newPaintButton.getScene().getWindow();
+
+        stage.setScene(new Scene(root, 1100, 700));
+
+        stage.setWidth(1120);
+        stage.setHeight(780);
+
+        stage.setMinWidth(1120);
+        stage.setMinHeight(780);
+
+        stage.centerOnScreen();
     }
 
     @FXML

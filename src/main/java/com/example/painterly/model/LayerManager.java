@@ -2,6 +2,9 @@ package com.example.painterly.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import javafx.scene.image.WritableImage;
+import javafx.scene.SnapshotParameters;
+import javafx.scene.paint.Color;
 
 public class LayerManager {
 
@@ -88,5 +91,27 @@ public class LayerManager {
 
     public List<DrawingLayer> getLayers() {
         return layers;
+    }
+
+
+    public void resizeLayers(int width, int height) {
+
+        this.width = width;
+        this.height = height;
+
+        for (DrawingLayer layer : layers) {
+
+            SnapshotParameters parameters = new SnapshotParameters();
+            parameters.setFill(Color.TRANSPARENT);
+
+            WritableImage image =
+                    layer.getDrawingSurface().snapshot(parameters, null);
+
+            layer.getDrawingSurface().setWidth(width);
+            layer.getDrawingSurface().setHeight(height);
+
+            layer.getGraphicsContext().clearRect(0, 0, width, height);
+            layer.getGraphicsContext().drawImage(image, 0, 0);
+        }
     }
 }
