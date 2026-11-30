@@ -1,4 +1,4 @@
-package com.example.paint.model;
+package com.example.painterly.model;
 import java.util.ArrayList;
 import java.util.List;
 public class Gallery {
