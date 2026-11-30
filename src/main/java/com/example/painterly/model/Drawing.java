@@ -1,4 +1,4 @@
-package com.example.paint.model;
+package com.example.painterly.model;
 import java.time.LocalDate;
 //Attributes
 public class Drawing {
