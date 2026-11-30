@@ -27,6 +27,11 @@ import javafx.scene.control.ComboBox;
 import com.example.painterly.model.BrushType;
 import java.util.Random;
 
+import javafx.embed.swing.SwingFXUtils;
+import javafx.stage.FileChooser;
+import javax.imageio.ImageIO;
+import java.io.File;
+
 public class CanvasController {
 
     @FXML
@@ -690,6 +695,32 @@ public class CanvasController {
         Parent root = FXMLLoader.load(getClass().getResource("/com/example/painterly/welcome-view.fxml"));
 
         canvasContainer.getScene().setRoot(root);
+    }
+
+    /**
+     * Saves the drawing as a flattened PNG.
+     * @throws IOException
+     */
+    @FXML
+    private void handleSave() throws IOException {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Save Drawing");
+
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("PNG Files", "*.png")
+        );
+
+        fileChooser.setInitialFileName("Untitled.png");
+
+        File file = fileChooser.showSaveDialog(
+                canvasContainer.getScene().getWindow()
+        );
+
+        if (file != null) {
+            WritableImage image = canvasContainer.snapshot(null, null);
+
+            ImageIO.write(SwingFXUtils.fromFXImage(image, null), "png", file);
+        }
     }
 
 

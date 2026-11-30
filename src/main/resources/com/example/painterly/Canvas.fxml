@@ -16,6 +16,7 @@
               <MenuButton style="-fx-background-color: #D57D39;" text="File" textFill="WHITE">
                   <items>
                   <MenuItem mnemonicParsing="false" onAction="#handleBack" text="Return to Start" />
+                  <MenuItem mnemonicParsing="false" onAction="#handleSave" text="Save As" />
                   </items>
                <font>
                   <Font name="Candara" size="11.773585319519043" />
