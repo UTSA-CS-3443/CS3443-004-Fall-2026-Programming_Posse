@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ColorPicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+
+<AnchorPane prefHeight="300.0" prefWidth="350.0"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="controller.CanvasSettingsController">
+
+    <children>
+
+        <Label layoutX="25" layoutY="25"
+               text="Canvas Settings"
+               style="-fx-font-size: 18px; -fx-font-weight: bold;" />
+
+        <Label layoutX="25" layoutY="80" text="Canvas Width:" />
+        <TextField fx:id="widthField"
+                   layoutX="140" layoutY="75"
+                   prefWidth="170"
+                   text="850" />
+
+        <Label layoutX="25" layoutY="125" text="Canvas Height:" />
+        <TextField fx:id="heightField"
+                   layoutX="140" layoutY="120"
+                   prefWidth="170"
+                   text="600" />
+
+        <Label layoutX="25" layoutY="170" text="Background:" />
+        <ColorPicker fx:id="backgroundPicker"
+                     layoutX="140" layoutY="165"
+                     prefWidth="170" />
+
+        <Button layoutX="140" layoutY="230"
+                onAction="#applySettings"
+                text="Apply" />
+
+        <Button layoutX="225" layoutY="230"
+                onAction="#cancelSettings"
+                text="Cancel" />
+
+    </children>
+</AnchorPane>
