@@ -1,4 +1,4 @@
-package com.example.paint;
+package com.example.painterly;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
