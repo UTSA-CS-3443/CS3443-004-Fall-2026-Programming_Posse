@@ -1,12 +1,9 @@
 package com.example.painterly.controller;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
-
-import javafx.stage.Stage;
 import javafx.stage.FileChooser;
 
 import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Label;
 import javafx.scene.layout.TilePane;
@@ -17,12 +14,12 @@ import javafx.scene.control.ContextMenu;
 import javafx.scene.layout.StackPane;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-//import model.Drawing;
-//import model.Gallery;
+//import com.example.painterly.model.Drawing;
+//import com.example.painterly.model.Gallery;
 import com.example.painterly.model.Drawing;
 import com.example.painterly.model.Gallery;
-//import com.example.painterly.controller.CanvasController;
-import controller.CanvasController;
+//import com.example.painterly.com.example.painterly.controller.CanvasController;
+
 
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
@@ -286,11 +283,11 @@ public class GalleryController {
         try {
             FXMLLoader loader = new FXMLLoader(
                     //check this and make sure it works
-                    getClass().getResource("/com/example/painterly/canvas-view.fxml")
+                    getClass().getResource("/com/example/painterly/Canvas.fxml")
             );
             Parent root = loader.load();
             CanvasController controller = loader.getController();
-            controller.loadDrawing(drawing);
+            //controller.loadDrawing(drawing);
             backButton.getScene().setRoot(root);
         } catch (IOException e) {
             e.printStackTrace();

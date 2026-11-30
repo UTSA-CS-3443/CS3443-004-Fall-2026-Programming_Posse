@@ -8,7 +8,7 @@
 <?import javafx.scene.paint.*?>
 <?import javafx.scene.text.*?>
 
-<StackPane style="-fx-background-color: #FFEABD;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.paint.WelcomeController">
+<StackPane style="-fx-background-color: #FFEABD;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.painterly.controller.WelcomeController">
     <children>
         <AnchorPane prefHeight="54.0" prefWidth="561.0">
             <children>
