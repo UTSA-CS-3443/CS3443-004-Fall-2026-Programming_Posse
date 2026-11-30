@@ -1,6 +1,6 @@
 package model;
 
-import javafx.scene.paint.Color;
+import javafx.scene.painterly.Color;
 
 public class Canvas {
 
