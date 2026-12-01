@@ -14,6 +14,8 @@ import javafx.scene.control.ContextMenu;
 import javafx.scene.layout.StackPane;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
 //import com.example.painterly.model.Drawing;
 //import com.example.painterly.model.Gallery;
 import com.example.painterly.model.Drawing;
@@ -47,14 +49,6 @@ public class GalleryController {
     @FXML
     private Button viewMoreButton;
     @FXML
-    private VBox optionsPanel;
-    @FXML
-    private Button exportDrawing;
-    @FXML
-    private Button importDrawing;
-    @FXML
-    private Button deleteDrawing;
-    @FXML
     private TilePane galleryDrawings;
     @FXML
     private Button backButton;
@@ -75,15 +69,32 @@ public class GalleryController {
     public void initialize() {
 
         gallery = new Gallery();
-        //hides dropdown menu
-        optionsPanel.setVisible(false);
-        optionsPanel.setManaged(false);
-        //Drop down placement
-        StackPane.setAlignment(optionsPanel, Pos.TOP_RIGHT);
-        //user cant export or delete without selecting the drawing
-        exportDrawing.setDisable(true);
-        deleteDrawing.setDisable(true);
-        importDrawing.setDisable(false);
+        //create dropdown menu
+        optionsMenu = new ContextMenu();
+
+        MenuItem exportItem = new MenuItem("Export");
+        MenuItem importItem = new MenuItem("Import");
+        MenuItem deleteItem = new MenuItem("Delete");
+
+        exportItem.setOnAction(event -> handleExport());
+        importItem.setOnAction(event -> handleImport());
+        deleteItem.setOnAction(event -> handleDelete());
+
+        optionsMenu.getItems().addAll(
+                exportItem,
+                importItem,
+                new SeparatorMenuItem(),
+                deleteItem
+        );
+
+        exportItem.setDisable(true);
+        deleteItem.setDisable(true);
+        importItem.setDisable(false);
+
+
+        optionsMenu.setStyle(
+                "-fx-background-color: white;"+"-fx-border-color: #E0D0BD;"+"-fx-border-radius: 5;"+"-fx-background-radius: 5;"
+        );
 
         sortComboBox.getItems().addAll(
                 "Search images",
@@ -105,9 +116,13 @@ public class GalleryController {
 
     @FXML
     private void handleOptions() {
-        boolean showMenu = !optionsPanel.isVisible();
-        optionsPanel.setVisible(showMenu);
-        optionsPanel.setManaged(showMenu);
+       if(optionsMenu.isShowing()){
+           optionsMenu.hide();
+       } else{
+           optionsMenu.show(
+                   optionsButton, javafx.geometry.Side.BOTTOM,0,0
+           );
+       }
     }
 
     //These next few section are handlers for Import, Export, and Delete, back button and viewmore (Hopefully)
@@ -136,10 +151,7 @@ public class GalleryController {
             gallery.addDrawing(importedDrawing);
             currentNum = 0;
             refreshGallery();
-
-            //must close the panel once its imported
-            optionsPanel.setVisible(false);
-            optionsPanel.setManaged(false);
+            optionsMenu.hide();
 
         } catch (IOException e) {
             e.printStackTrace();
@@ -179,8 +191,7 @@ public class GalleryController {
         gallery.removeDrawing(selectedDrawing);
         clearSelection();
         refreshGallery();
-        optionsPanel.setVisible(false);
-        optionsPanel.setManaged(false);
+        optionsMenu.hide();
     }
 
     //selects drawing when clicked on.
@@ -194,8 +205,8 @@ public class GalleryController {
         selectedCard.setStyle(
                 "-fx-border-color: #6C63FF;" + "-fx-border-width: 2;" + "-fx-border-radius: 5;" + "-fx-padding: 5;"
         );
-        exportDrawing.setDisable(false);
-        deleteDrawing.setDisable(false);
+        optionsMenu.getItems().get(0).setDisable(false);
+        optionsMenu.getItems().get(3).setDisable(false);
     }
 
     //this section clears the selection from the drawing area
@@ -206,8 +217,8 @@ public class GalleryController {
         selectedDrawing = null;
         selectedCard = null;
 
-        exportDrawing.setDisable(true);
-        deleteDrawing.setDisable(true);
+        optionsMenu.getItems().get(0).setDisable(true);
+        optionsMenu.getItems().get(3).setDisable(true);
     }
 
     //this part Handles the sorting changes and such

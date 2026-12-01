@@ -30,11 +30,7 @@
                            <ComboBox fx:id="sortComboBox" onAction="#handleSort" prefHeight="38.0" prefWidth="180.0" style="-fx-background-color: #eba370;" />
                        </HBox>
                    </VBox>
-                   <VBox fx:id="optionsPanel" alignment="CENTER" maxWidth="120.0" spacing="5.0">
-                       <Button fx:id="exportDrawing" maxWidth="Infinity" onAction="#handleExport" style="-fx-background-color: #eba370;" text="Export" textFill="WHITE" />
-                       <Button fx:id="importDrawing" maxWidth="Infinity" onAction="#handleImport" style="-fx-background-color: #eba370;" text="Import" textFill="WHITE" />
-                       <Button fx:id="deleteDrawing" maxWidth="Infinity" onAction="#handleDelete" style="-fx-background-color: #eba370;" text="Delete" textFill="WHITE" />
-                   </VBox>
+
         </StackPane>
        </top>
 
