@@ -47,7 +47,6 @@
                      <Font name="Candara" size="11.773585319519043" />
                  </font>
              </MenuButton>
-              
               <!-- Undo and Redo Buttons -->
       
               <Button onAction="#undo" prefWidth="70" style="-fx-background-color: #D57D39;" text="Undo" textFill="WHITE">
@@ -93,18 +92,14 @@
                     style="-fx-background: #F5D6A0;">
 
             <content>
-                <Group>
-                    <children>
-                        <Group>
+                <StackPane fx:id="canvasContent" alignment="CENTER">
                             <children>
                                 <StackPane fx:id="canvasContainer"
                                            prefHeight="600"
                                            prefWidth="850"
                                            style="-fx-background-color: white;" />
                             </children>
-                        </Group>
-                    </children>
-                </Group>
+                </StackPane>
             </content>
 
         </ScrollPane>
