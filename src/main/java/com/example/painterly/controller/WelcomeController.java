@@ -1,4 +1,4 @@
-package com.example.painterly.controller;
+package com.example.painterly.controller; //push this
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -7,6 +7,8 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.stage.Stage;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.stage.Modality;
 
 import java.io.IOException;
 
@@ -30,24 +32,63 @@ public class WelcomeController {
      * For now, will open the TEMPORARY New Paint screen.
      * throws IOException if the FXML file cannot be loaded.
      */
-    @FXML
+    @FXML //////
     private void handleNewPaint() throws IOException {
 
-        Parent root = FXMLLoader.load(
-                getClass().getResource("/com/example/painterly/Canvas.fxml")
+        Stage mainStage = (Stage) newPaintButton.getScene().getWindow();
+
+        FXMLLoader settingsLoader = new FXMLLoader(
+                getClass().getResource("/com/example/painterly/CanvasSettings.fxml")
         );
 
-        Stage stage = (Stage) newPaintButton.getScene().getWindow();
+        Parent settingsRoot = settingsLoader.load();
 
-        stage.setScene(new Scene(root, 1100, 700));
+        CanvasSettingsController settingsController = settingsLoader.getController();
 
-        stage.setWidth(1120);
-        stage.setHeight(780);
+        Stage settingsStage = new Stage();
+        settingsStage.setTitle("Canvas Settings");
+        settingsStage.initOwner(mainStage);
+        settingsStage.initModality(Modality.WINDOW_MODAL);
+        settingsStage.setScene(new Scene(settingsRoot));
 
-        stage.setMinWidth(1120);
-        stage.setMinHeight(780);
+        settingsStage.setWidth(500);
+        settingsStage.setHeight(400);
+        settingsStage.setMinWidth(420);
+        settingsStage.setMinHeight(350);
+        settingsStage.centerOnScreen();
 
-        stage.centerOnScreen();
+        settingsController.setCallback((width, height, background) -> {
+
+            try {
+                FXMLLoader canvasLoader = new FXMLLoader(
+                        getClass().getResource("/com/example/painterly/Canvas.fxml")
+                );
+
+                Parent canvasRoot = canvasLoader.load();
+
+                CanvasController canvasController =
+                        canvasLoader.getController();
+
+                canvasController.applyCanvasSettings(width, height, background);
+
+                mainStage.setScene(new Scene(canvasRoot, 1100, 700));
+                mainStage.setTitle("Painterly");
+                mainStage.setWidth(1120);
+                mainStage.setHeight(780);
+                mainStage.setMinWidth(1120);
+                mainStage.setMinHeight(780);
+                mainStage.centerOnScreen();
+
+            } catch (IOException e) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Canvas Error");
+                alert.setHeaderText("Unable to open Canvas");
+                alert.setContentText(e.getMessage());
+                alert.showAndWait();
+            }
+        });
+
+        settingsStage.showAndWait();
     }
 
     @FXML
@@ -66,4 +107,5 @@ public class WelcomeController {
 
 
 }
+
 
