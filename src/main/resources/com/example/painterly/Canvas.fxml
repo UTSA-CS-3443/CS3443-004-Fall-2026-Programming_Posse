@@ -36,7 +36,18 @@
                      <Font name="Candara" size="11.773585319519043" />
                  </font>
              </MenuButton>
-      
+
+             <MenuButton style="-fx-background-color: #D57D39;"
+                         text="Settings" textFill="WHITE">
+                 <items>
+                     <MenuItem text="Canvas Settings"
+                               onAction="#openCanvasSettings"/>
+                 </items>
+                 <font>
+                     <Font name="Candara" size="11.773585319519043" />
+                 </font>
+             </MenuButton>
+              
               <!-- Undo and Redo Buttons -->
       
               <Button onAction="#undo" prefWidth="70" style="-fx-background-color: #D57D39;" text="Undo" textFill="WHITE">
