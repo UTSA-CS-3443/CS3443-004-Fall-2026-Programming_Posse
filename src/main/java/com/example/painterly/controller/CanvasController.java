@@ -1,4 +1,4 @@
-package com.example.painterly.controller;
+package com.example.painterly.controller; 
 
 import javafx.fxml.FXML;
 import javafx.scene.canvas.GraphicsContext;
@@ -47,6 +47,9 @@ public class CanvasController {
 
     @FXML
     private StackPane canvasContainer;
+
+    @FXML
+    private StackPane canvasContent;
 
     @FXML
     private ListView<DrawingLayer> layerList;
@@ -135,6 +138,31 @@ public class CanvasController {
         );
 
         updateZoom(100);
+
+        // this watches for size changes
+        canvasScrollPane.viewportBoundsProperty().addListener(
+                (observable, oldBounds, newBounds) -> updateCanvasContentSize()
+        );
+
+        canvasContainer.boundsInParentProperty().addListener(
+                (observable, oldBounds, newBounds) -> updateCanvasContentSize()
+        );
+
+        updateCanvasContentSize();
+    }
+        // calculates how large the wrapper needs to be
+    private void updateCanvasContentSize() {
+
+        double viewportWidth = canvasScrollPane.getViewportBounds().getWidth();
+        double viewportHeight = canvasScrollPane.getViewportBounds().getHeight();
+
+        double canvasWidth = canvasContainer.getBoundsInParent().getWidth();
+        double canvasHeight = canvasContainer.getBoundsInParent().getHeight();
+
+        canvasContent.setMinSize(
+                Math.max(viewportWidth, canvasWidth),
+                Math.max(viewportHeight, canvasHeight)
+        );
     }
 
     private void updateZoom(double percentage) {
@@ -713,6 +741,34 @@ public class CanvasController {
             drawBrush(x, y);
         }
     }
+
+    public void applyCanvasSettings(int width, int height, Color background) { //
+
+        // Update canvas model
+        canvas.setWidth(width);
+        canvas.setHeight(height);
+        canvas.setBackgroundColor(background);
+
+        // Resize canvas container
+        canvasContainer.setPrefSize(width, height);
+        canvasContainer.setMinSize(width, height);
+        canvasContainer.setMaxSize(width, height);
+
+        // Resize drawing layers
+        layerManager.resizeLayers(width, height);
+
+        // Apply background color
+        canvasContainer.setStyle(
+                "-fx-background-color: " +
+                        String.format("#%02X%02X%02X",
+                                (int)(background.getRed() * 255),
+                                (int)(background.getGreen() * 255),
+                                (int)(background.getBlue() * 255))
+        );
+
+        refreshLayers();
+        canvasContainer.requestLayout();
+    }
     @FXML
     private void openCanvasSettings() throws IOException {
 
@@ -916,3 +972,4 @@ public class CanvasController {
 
 
 }
+
