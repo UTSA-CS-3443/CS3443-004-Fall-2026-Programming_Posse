@@ -10,43 +10,43 @@
 
 <StackPane style="-fx-background-color: #FFEABD;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.painterly.controller.WelcomeController">
     <children>
-        <AnchorPane prefHeight="54.0" prefWidth="561.0">
-            <children>
-                <StackPane>
-                    <children>
-                        <ImageView fx:id="logoImageView" fitHeight="250.0" fitWidth="250.0" pickOnBounds="true" preserveRatio="true">
-                            <image>
-                                <Image url="@images/painterly_logo.png" />
-                            </image>
-                            <effect>
-                                <DropShadow height="50.0" offsetY="5.0" radius="22.0" spread="0.28" width="40.0">
-                                    <color>
-                                        <Color red="0.9215686321258545" green="0.6392157077789307" blue="0.43921568989753723" opacity="0.7799999713897705" />
-                                    </color>
-                                </DropShadow>
-                            </effect>
-                        </ImageView>
-                    </children>
-                </StackPane>
-            </children>
-        </AnchorPane>
+        <AnchorPane prefHeight="54.0" prefWidth="561.0" />
         <VBox alignment="CENTER" prefHeight="500.0" prefWidth="600.0" spacing="15.0">
             <padding>
                 <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
             </padding>
-
-            <Label fx:id="welcomeText" alignment="CENTER" contentDisplay="CENTER" text="Painterly" textFill="#eb8853">
-                <font>
-                    <Font name="Kristen ITC" size="60.0" />
-                </font>
-                <effect>
-                    <InnerShadow blurType="TWO_PASS_BOX" choke="0.85" height="10.25" radius="4.5625" width="10.0">
-                        <color>
-                            <Color red="0.6200000047683716" green="0.34657999873161316" blue="0.28519999980926514" opacity="0.5" />
-                        </color>
-                    </InnerShadow>
-                </effect>
-            </Label>
+         <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0" spacing="10.0">
+            <children>
+                     <ImageView fx:id="logoImageView" fitHeight="250.0" fitWidth="250.0" pickOnBounds="true" preserveRatio="true" translateX="-50.0" translateY="-30.0">
+                         <image>
+                             <Image url="@images/painterly_logo.png" />
+                         </image>
+                         <effect>
+                             <DropShadow height="50.0" offsetY="5.0" radius="22.0" spread="0.28" width="40.0">
+                                 <color>
+                                     <Color red="0.9215686321258545" green="0.6392157077789307" blue="0.43921568989753723" opacity="0.7799999713897705" />
+                                 </color>
+                             </DropShadow>
+                         </effect>
+                  <HBox.margin>
+                     <Insets />
+                  </HBox.margin>
+                     </ImageView>
+      
+                  <Label fx:id="welcomeText" alignment="CENTER" contentDisplay="CENTER" text="Painterly" textFill="#eb8853" translateX="-130.0">
+                      <font>
+                          <Font name="Kristen ITC" size="60.0" />
+                      </font>
+                      <effect>
+                          <InnerShadow blurType="TWO_PASS_BOX" choke="0.85" height="10.25" radius="4.5625" width="10.0">
+                              <color>
+                                  <Color red="0.6200000047683716" green="0.34657999873161316" blue="0.28519999980926514" opacity="0.5" />
+                              </color>
+                          </InnerShadow>
+                      </effect>
+                  </Label>
+            </children>
+         </HBox>
             <Button fx:id="newPaintButton" mnemonicParsing="false" onAction="#handleNewPaint" prefHeight="50.0" prefWidth="150.0" style="-fx-background-color: #FFF6DE; -fx-background-radius: 15;" text="New Paint" textFill="#eb8853">
                 <effect>
                     <DropShadow height="10.25" offsetY="5.0" radius="4.5625" width="10.0">
