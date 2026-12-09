@@ -853,30 +853,26 @@ public class CanvasController {
     @FXML
     private void handleSave() throws IOException {
 
-        FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Save Drawing");
-
-        fileChooser.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("PNG Files", "*.png")
+        Path drawingFolder = Paths.get(
+                System.getProperty("user.home"),
+                "Painterly",
+                "Drawings"
         );
 
-        if (currentFile != null) {
-            fileChooser.setInitialFileName(currentFile.getName());
-        } else {
-            fileChooser.setInitialFileName(canvas.getName() + ".png");
+        Files.createDirectories(drawingFolder);
+
+        String fileName = canvas.getName()
+                .replaceAll("[\\\\/:*?\"<>|]", "_");
+
+        if (fileName.isBlank()) {
+            fileName = "Untitled";
         }
 
-        File file = fileChooser.showSaveDialog(
-                canvasContainer.getScene().getWindow()
-        );
+        File file = drawingFolder.resolve(fileName + ".png").toFile();
 
-        if (file != null) {
+        saveDrawingToFile(file);
 
-            saveDrawingToFile(file);
-
-            currentFile = file;
-        }
-    }
+        currentFile = file;    }
 
     @FXML
     private void handleQuickSave() throws IOException {
@@ -917,14 +913,10 @@ public class CanvasController {
                 "Drawings"
         );
 
-        Path nameFile = drawingFolder.resolve(
-        file.getName().replaceFirst("(?i)\\.png$", "") + ".txt");
-        
-        Files.writeString(nameFile, canvas.getName());
-        
-        Files.createDirectories(drawingFolder);
+        Files.createDirectories(drawingFolder); //
 
-        Path savedFile = drawingFolder.resolve(file.getName());
+        Path savedFile = drawingFolder.resolve(
+            file.getName());
 
         if (!file.toPath().toAbsolutePath().normalize()
                 .equals(savedFile.toAbsolutePath().normalize())) {
@@ -935,8 +927,15 @@ public class CanvasController {
                     StandardCopyOption.REPLACE_EXISTING
             );
         }
-    }
+        // Save the canvas name for the Gallery //
+        String fileName = savedFile.getFileName().toString()
+                .replaceFirst("(?i)\\.png$", "");
 
+        Path nameFile = drawingFolder.resolve(fileName + ".txt");
+
+        Files.writeString(nameFile, canvas.getName());
+    }
+    
     public void loadDrawing(Drawing drawing) throws IOException {
 
         // Load the saved image
