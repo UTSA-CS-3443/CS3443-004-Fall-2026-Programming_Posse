@@ -69,6 +69,7 @@ public class WelcomeController {
                 CanvasController canvasController =
                         canvasLoader.getController();
 
+
                 canvasController.applyCanvasSettings(name, width, height, background);
 
                 
