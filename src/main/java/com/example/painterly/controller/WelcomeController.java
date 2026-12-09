@@ -69,10 +69,12 @@ public class WelcomeController {
                 CanvasController canvasController =
                         canvasLoader.getController();
 
-                canvasController.applyCanvasSettings(width, height, background);
+                canvasController.applyCanvasSettings(name, width, height, background);
 
+                canvasController.getCanvas().setName(name);
+                
                 mainStage.setScene(new Scene(canvasRoot, 1100, 700));
-                mainStage.setTitle("Painterly");
+                mainStage.setTitle(name);
                 mainStage.setWidth(1120);
                 mainStage.setHeight(780);
                 mainStage.setMinWidth(1120);
