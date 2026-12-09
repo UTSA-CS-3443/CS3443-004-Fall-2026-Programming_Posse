@@ -32,20 +32,27 @@
             <ColumnConstraints minWidth="180" hgrow="ALWAYS"/>
         </columnConstraints>
 
-        <Label text="Canvas Width:" textFill="#b96221"
+        <Label text="Canvas Name:" textFill="#b96221"
                GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-        <TextField fx:id="widthField" text="850" prefWidth="180"
+
+        <TextField fx:id="nameField"
+                   promptText="Enter canvas name"
                    GridPane.columnIndex="1" GridPane.rowIndex="0"/>
 
-        <Label text="Canvas Height:" textFill="#b96221"
+        <Label text="Canvas Width:" textFill="#b96221"
                GridPane.columnIndex="0" GridPane.rowIndex="1"/>
-        <TextField fx:id="heightField" text="600" prefWidth="180"
+        <TextField fx:id="widthField" text="850" prefWidth="180"
                    GridPane.columnIndex="1" GridPane.rowIndex="1"/>
 
-        <Label text="Background:" textFill="#b96221"
+        <Label text="Canvas Height:" textFill="#b96221"
                GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+        <TextField fx:id="heightField" text="600" prefWidth="180"
+                   GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+        <Label text="Background:" textFill="#b96221"
+               GridPane.columnIndex="0" GridPane.rowIndex="3"/>
         <ColorPicker fx:id="backgroundPicker" prefWidth="180"
-                     GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                     GridPane.columnIndex="1" GridPane.rowIndex="3"/>
     </GridPane>
 
     <HBox alignment="CENTER" spacing="15">

@@ -1,4 +1,4 @@
-package com.example.painterly.controller; 
+package com.example.painterly.controller; //push
 
 import javafx.fxml.FXML;
 import javafx.scene.canvas.GraphicsContext;
@@ -49,6 +49,9 @@ public class CanvasController {
     private StackPane canvasContainer;
 
     @FXML
+    private Label canvasNameLabel;
+
+    @FXML
     private StackPane canvasContent;
 
     @FXML
@@ -69,6 +72,9 @@ public class CanvasController {
     private double startY;
     private File currentFile = null;
 
+    public Canvas getCanvas(){
+        return canvas;
+    }
 
     public CanvasController() {
     }
@@ -742,9 +748,10 @@ public class CanvasController {
         }
     }
 
-    public void applyCanvasSettings(int width, int height, Color background) { //
+    public void applyCanvasSettings(String name, int width, int height, Color background) { //
 
         // Update canvas model
+        canvas.setName(name);
         canvas.setWidth(width);
         canvas.setHeight(height);
         canvas.setBackgroundColor(background);
@@ -756,6 +763,8 @@ public class CanvasController {
 
         // Resize drawing layers
         layerManager.resizeLayers(width, height);
+
+        canvasNameLabel.setText(name);
 
         // Apply background color
         canvasContainer.setStyle(
@@ -782,13 +791,16 @@ public class CanvasController {
                 loader.getController();
 
         settingsController.setCurrentSettings(
+                canvas.getName(),
                 canvas.getWidth(),
                 canvas.getHeight(),
                 canvas.getBackgroundColor()
         );
 
-        settingsController.setCallback((width, height, background) -> {
+        settingsController.setCallback((name, width, height, background) -> {
 
+            canvas.setName(name);
+            canvasNameLabel.setText(name);
             canvas.setWidth(width);
             canvas.setHeight(height);
             canvas.setBackgroundColor(background);
@@ -851,7 +863,7 @@ public class CanvasController {
         if (currentFile != null) {
             fileChooser.setInitialFileName(currentFile.getName());
         } else {
-            fileChooser.setInitialFileName("Untitled.png");
+            fileChooser.setInitialFileName(canvas.getName() + ".png");
         }
 
         File file = fileChooser.showSaveDialog(
@@ -939,6 +951,7 @@ public class CanvasController {
         canvas.setWidth(width);
         canvas.setHeight(height);
 
+        canvasNameLabel.setText(drawing.getName());
         // Resize the canvas container
         canvasContainer.setPrefSize(width, height);
         canvasContainer.setMinSize(width, height);
@@ -972,4 +985,5 @@ public class CanvasController {
 
 
 }
+
 

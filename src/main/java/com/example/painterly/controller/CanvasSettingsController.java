@@ -1,4 +1,3 @@
-
 package com.example.painterly.controller;
 
 import javafx.fxml.FXML;
@@ -8,6 +7,9 @@ import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 
 public class CanvasSettingsController {
+
+    @FXML
+    private TextField nameField;
 
     @FXML
     private TextField widthField;
@@ -20,7 +22,8 @@ public class CanvasSettingsController {
 
     private CanvasSettingsCallback callback;
 
-    public void setCurrentSettings(int width, int height, Color background) {
+    public void setCurrentSettings(String name, int width, int height, Color background) {
+        nameField.setText(name);
         widthField.setText(String.valueOf(width));
         heightField.setText(String.valueOf(height));
         backgroundPicker.setValue(background);
@@ -33,15 +36,20 @@ public class CanvasSettingsController {
     @FXML
     private void applySettings() {
         try {
+            String name = nameField.getText().trim();
             int width = Integer.parseInt(widthField.getText().trim());
             int height = Integer.parseInt(heightField.getText().trim());
+
+            if(name.isEmpty()){
+                return;
+            }
 
             if (width <= 0 || height <= 0 || width > 2000 || height > 2000) {
                 return;
             }
 
             if (callback != null) {
-                callback.apply(width, height, backgroundPicker.getValue());
+                callback.apply(name, width, height, backgroundPicker.getValue());
             }
 
             closeWindow();
@@ -62,6 +70,7 @@ public class CanvasSettingsController {
     }
 
     public interface CanvasSettingsCallback {
-        void apply(int width, int height, Color background);
+        void apply(String name, int width, int height, Color background);
     }
 }
+
