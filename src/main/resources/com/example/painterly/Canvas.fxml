@@ -58,7 +58,7 @@
                </font>
             </Button>
 
-              <Label text="File Name" textFill="#b96221">
+              <Label fx:id="canvasNameLabel" text="Untitled">
                <font>
                   <Font name="Candara" size="11.773585319519043" />
                </font>
