@@ -917,6 +917,11 @@ public class CanvasController {
                 "Drawings"
         );
 
+        Path nameFile = drawingFolder.resolve(
+            file.getName().replaceFirst("(?i)\\.png$"."")+".txt");
+
+        Files.writeString(nameFile, canvas.getName());
+        
         Files.createDirectories(drawingFolder);
 
         Path savedFile = drawingFolder.resolve(file.getName());
