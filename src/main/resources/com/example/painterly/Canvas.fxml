@@ -21,8 +21,6 @@
 
                      <MenuItem mnemonicParsing="false" onAction="#handleQuickSave" text="Save" />
 
-                     <MenuItem mnemonicParsing="false" onAction="#handleSave" text="Save As" />
-
                  </items>
                  <font>
                      <Font name="Candara" size="11.773585319519043" />
