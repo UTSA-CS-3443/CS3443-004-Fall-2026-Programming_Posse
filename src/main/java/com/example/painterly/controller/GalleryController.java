@@ -2,7 +2,6 @@ package com.example.painterly.controller;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.stage.FileChooser;
-
 import javafx.scene.Parent;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Label;
@@ -16,15 +15,10 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
-//import com.example.painterly.model.Drawing;
-//import com.example.painterly.model.Gallery;
 import com.example.painterly.model.Drawing;
 import com.example.painterly.model.Gallery;
-//import com.example.painterly.com.example.painterly.controller.CanvasController;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-
-
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.List;
@@ -34,7 +28,6 @@ import java.nio.file.Path;
 import java.nio.file.Files;
 import java.util.UUID;
 import javafx.geometry.Pos;
-
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
@@ -53,16 +46,13 @@ public class GalleryController {
     @FXML
     private Button backButton;
     @FXML
-
-
+    private Button previousButton;
+    @FXML
     //Gallery Object manages collection of the drawings
     private Gallery gallery;
     private Drawing selectedDrawing;
-    //track the drawings displayed
     private int currentNum = 0;
-    //how many appear at a time
     private final int drawingDisplayed = 6;
-
     private VBox selectedCard;
 
     @FXML
@@ -97,13 +87,12 @@ public class GalleryController {
         );
 
         sortComboBox.getItems().addAll(
-                "Search images",
                 "Alphabetical [A-Z]",
                 "Newest",
                 "Oldest"
         );
         sortComboBox.setValue("Newest");
-        //create part to for refreshing whenever text of searchbar changes
+
         searchField.textProperty().addListener(
                 (observable, oldValue, newValue) -> {
                     currentNum = 0;
@@ -125,7 +114,6 @@ public class GalleryController {
        }
     }
 
-    //These next few section are handlers for Import, Export, and Delete, back button and viewmore (Hopefully)
     @FXML
     private void handleImport() {
         FileChooser fileChooser = new FileChooser();
@@ -141,15 +129,19 @@ public class GalleryController {
         try {
             Path drawingFolder = Paths.get(System.getProperty("user.home"), "Painterly", "Drawings");
             Files.createDirectories(drawingFolder);
-            String fileName = UUID.randomUUID() + ".png";
+
+            String drawingName=selectedFile.getName().replaceFirst("(?i)\\.png$", "");
+            String uniqueName = UUID.randomUUID().toString();
+            String fileName = uniqueName + ".png";
             Path savedFile = drawingFolder.resolve(fileName);
             Files.copy(selectedFile.toPath(), savedFile);
-
-            String drawingName = selectedFile.getName().replaceFirst("(?i)\\.png$", "");
+            Path nameFile = drawingFolder.resolve(uniqueName + ".txt");
+            Files.writeString(nameFile, drawingName);
             Drawing importedDrawing = new Drawing(drawingName, LocalDate.now(), savedFile.toString()
             );
             gallery.addDrawing(importedDrawing);
             currentNum = 0;
+            clearSelection();
             refreshGallery();
             optionsMenu.hide();
 
@@ -221,7 +213,7 @@ public class GalleryController {
         optionsMenu.getItems().get(3).setDisable(true);
     }
 
-    //this part Handles the sorting changes and such
+    //this part Handles the sorting changes
     @FXML
     private void handleSort() {
         currentNum = 0;
@@ -229,15 +221,13 @@ public class GalleryController {
         refreshGallery();
     }
 
-    //this part handles the search changes and such
+    //this part handles the search changes
     @FXML
     private void handleSearch() {
         currentNum = 0;
         clearSelection();
         refreshGallery();
     }
-
-    //this section is the refreshgallery method for all the above stuff
     private void refreshGallery() {
 
         galleryDrawings.getChildren().clear();
@@ -302,10 +292,18 @@ public class GalleryController {
 
             galleryDrawings.getChildren().add(card);
         }
-
         viewMoreButton.setDisable(endNum >= drawings.size());
+        previousButton.setDisable(currentNum ==0);
     }
-
+    //this handles the previousButton method
+    @FXML
+    private void handlePrevious(){
+        if(currentNum >= drawingDisplayed){
+            currentNum -= drawingDisplayed;
+            clearSelection();
+            refreshGallery();
+        }
+    }
     //this handles the viewMore method
     @FXML
     private void handleViewMore() {
@@ -314,19 +312,14 @@ public class GalleryController {
     }
 
     //this section handles the back button that takes user back to the welcome screen
-    //might need to be looked at to see if works
     @FXML
     private void handleBack() throws IOException {
         Parent root = FXMLLoader.load(
-                //check this and make sure it works
                 getClass().getResource("/com/example/painterly/welcome-view.fxml")
         );
         backButton.getScene().setRoot(root);
     }
 
-    //this part also needs to be worked out with the CanvasController section
-    //NOTE CanvasController needs a section where it can receive drawings from gallery (a loadDrawing) sectib
-    //rn it just creates a new canvas everytime, so new method is needed for working with Gallery
     @FXML
     private void openDrawing(Drawing drawing) {
 
@@ -339,23 +332,14 @@ public class GalleryController {
             );
 
             Parent root = loader.load();
-
             CanvasController controller = loader.getController();
-
-            // Load the selected drawing
             controller.loadDrawing(drawing);
-
-            // Open the canvas window
             Stage stage = (Stage) backButton.getScene().getWindow();
-
             stage.setScene(new Scene(root, 1100, 700));
-
             stage.setWidth(1120);
             stage.setHeight(780);
-
             stage.setMinWidth(1120);
             stage.setMinHeight(780);
-
             stage.centerOnScreen();
 
         } catch (IOException e) {

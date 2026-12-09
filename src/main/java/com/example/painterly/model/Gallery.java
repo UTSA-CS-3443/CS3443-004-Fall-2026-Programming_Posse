@@ -6,10 +6,12 @@ import java.io.File;
 import java.time.LocalDate;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.io.IOException;
 
 
 public class Gallery {
-    //stores all saved drawings into Gallery
     private List<Drawing> drawings;
 
     public Gallery() {
@@ -40,8 +42,6 @@ public class Gallery {
             drawings.remove(drawing);
         }
     }
-
-    //added sort drawings section to Gallery (seperate dropdown)
     public List<Drawing> sortDrawings(String sortType) {
         List<Drawing> sortDrawing = new ArrayList<>(drawings);
 
@@ -77,8 +77,6 @@ public class Gallery {
         return sortDrawing;
 
     }
-
-    //returns a specific group for drawings with startNum being the beggining group and num being the how many retrieved
     public List<Drawing> viewMore(int startNum, int num) {
         ArrayList<Drawing> foundImage = new ArrayList<>();
         if (startNum < 0 || num <= 0 || startNum >= drawings.size()) {
@@ -108,9 +106,22 @@ public class Gallery {
                 if (file.isFile() &&
                         file.getName().toLowerCase().endsWith(".png")) {
 
-                    String name = file.getName().replaceFirst(
+                    String fileName = file.getName().replaceFirst(
                             "(?i)\\.png$", ""
                     );
+                    //This finds the matching txt
+                    File nameFile = new File(folder, fileName + ".txt");
+                            String name;
+                    if(nameFile.exists()){
+                        try{
+                            name = Files.readString(nameFile.toPath());
+                        } catch (IOException e){
+                            e.printStackTrace();
+                            name = fileName;
+                        }
+                    } else {
+                        name = fileName;
+                    }
 
                     LocalDate date = Instant.ofEpochMilli(file.lastModified())
                             .atZone(ZoneId.systemDefault())

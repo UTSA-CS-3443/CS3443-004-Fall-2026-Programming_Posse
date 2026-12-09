@@ -16,18 +16,18 @@
                    </padding>
                        <BorderPane>
                            <left>
-                               <Button fx:id="backButton" onAction="#handleBack" style="-fx-background-color: #eba370;" text="←" textFill="WHITE" />
+                               <Button fx:id="backButton" onAction="#handleBack" style="-fx-background-color: #eba370; -fx-effect: dropshadow(three-pass-box, #aeaeae, 8, 0, 2, 2);" text="←" textFill="WHITE" />
                            </left>
                            <center>
-                             <Label text="My Drawings" />
+                             <Label text="My Drawings" style="-fx-font-family: 'Segoe Print'; -fx-font-size: 50px; -fx-effect: dropshadow(three-pass-box, #aeaeae, 8, 0, 2, 2);" />
                            </center>
                             <right>
-                                <Button fx:id="optionsButton" onAction="#handleOptions" style="-fx-background-color: #eba370;" text="..." textFill="WHITE" />
+                                <Button fx:id="optionsButton" onAction="#handleOptions" style="-fx-background-color: #eba370; -fx-effect: dropshadow(three-pass-box, #aeaeae, 8, 0, 2, 2);" text="..." textFill="WHITE" />
                             </right>
                        </BorderPane>
                        <HBox spacing="12.0">
-                           <TextField fx:id="searchField" promptText="Search images..." HBox.hgrow="ALWAYS" />
-                           <ComboBox fx:id="sortComboBox" onAction="#handleSort" prefHeight="38.0" prefWidth="180.0" style="-fx-background-color: #eba370;" />
+                           <TextField fx:id="searchField" promptText="Search images..." HBox.hgrow="ALWAYS" style="-fx-effect: dropshadow(three-pass-box, #aeaeae, 8, 0, 2, 2);" />
+                           <ComboBox fx:id="sortComboBox" onAction="#handleSort" prefHeight="38.0" prefWidth="180.0" style="-fx-background-color: #eba370; -fx-effect: dropshadow(three-pass-box, #aeaeae, 8, 0, 2, 2);" />
                        </HBox>
                    </VBox>
 
@@ -50,7 +50,8 @@
                 <padding>
                     <Insets bottom="10.0" left="15.0" right="15.0" top="10.0" />
                 </padding>
-                <Button fx:id="viewMoreButton" onAction="#handleViewMore" style="-fx-background-color: #eba370;" text="View More" textFill="WHITE" />
+                <Button fx:id="previousButton" onAction="#handlePrevious" style="-fx-background-color: #eba370; -fx-effect: dropshadow(three-pass-box, #aeaeae, 8, 0, 2, 2);" text="Previous Page" textFill="WHITE" disable="true" />
+                <Button fx:id="viewMoreButton" onAction="#handleViewMore" style="-fx-background-color: #eba370; -fx-effect: dropshadow(three-pass-box, #aeaeae, 8, 0, 2, 2);" text="View More" textFill="WHITE" />
             </HBox>
         </bottom>
         </BorderPane>
