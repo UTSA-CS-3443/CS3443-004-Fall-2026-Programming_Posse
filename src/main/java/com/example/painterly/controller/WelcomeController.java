@@ -57,7 +57,7 @@ public class WelcomeController {
         settingsStage.setMinHeight(350);
         settingsStage.centerOnScreen();
 
-        settingsController.setCallback((width, height, background) -> {
+        settingsController.setCallback((name, width, height, background) -> {
 
             try {
                 FXMLLoader canvasLoader = new FXMLLoader(
@@ -71,7 +71,6 @@ public class WelcomeController {
 
                 canvasController.applyCanvasSettings(name, width, height, background);
 
-                canvasController.getCanvas().setName(name);
                 
                 mainStage.setScene(new Scene(canvasRoot, 1100, 700));
                 mainStage.setTitle(name);
