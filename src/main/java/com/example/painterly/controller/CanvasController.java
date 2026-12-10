@@ -12,6 +12,7 @@ import javafx.scene.paint.Color;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import java.io.IOException;
+import javafx.scene.SnapshotParameters;
 
 import com.example.painterly.model.DrawingLayer;
 import javafx.scene.Scene;
@@ -495,8 +496,7 @@ public class CanvasController {
             return;
         }
 
-        WritableImage currentImage =
-                layer.getDrawingSurface().snapshot(null, null);
+        WritableImage currentImage = captureLayer(layer);
 
         WritableImage previousImage =
                 layer.getHistory().undo(currentImage);
@@ -515,8 +515,7 @@ public class CanvasController {
             return;
         }
 
-        WritableImage currentImage =
-                layer.getDrawingSurface().snapshot(null, null);
+        WritableImage currentImage = captureLayer(layer);
 
         WritableImage nextImage =
                 layer.getHistory().redo(currentImage);
@@ -616,8 +615,7 @@ public class CanvasController {
             return;
         }
 
-        WritableImage image = layer.getDrawingSurface()
-                .snapshot(null, null);
+        WritableImage image = captureLayer(layer);
 
         layer.getHistory().saveState(image, action);
     }
@@ -778,6 +776,15 @@ public class CanvasController {
         refreshLayers();
         canvasContainer.requestLayout();
     }
+
+    private WritableImage captureLayer(DrawingLayer layer) {
+
+        SnapshotParameters parameters = new SnapshotParameters();
+        parameters.setFill(Color.TRANSPARENT);
+
+        return layer.getDrawingSurface().snapshot(parameters, null);
+    }
+
     @FXML
     private void openCanvasSettings() throws IOException {
 
