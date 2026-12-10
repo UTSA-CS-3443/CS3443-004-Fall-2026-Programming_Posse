@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox alignment="CENTER"
+      spacing="22"
+      prefWidth="500"
+      prefHeight="400"
+      minWidth="420"
+      minHeight="350"
+      style="-fx-background-color: #FFEABD;"
+      xmlns="http://javafx.com/javafx/17.0.12"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.example.painterly.controller.CanvasSettingsController">
+
+    <padding>
+        <Insets top="25" right="35" bottom="25" left="35"/>
+    </padding>
+
+    <Label text="Canvas Settings" textFill="#b96221">
+        <font>
+            <Font name="Candara Bold" size="28"/>
+        </font>
+    </Label>
+
+    <GridPane alignment="CENTER" hgap="20" vgap="20">
+        <columnConstraints>
+            <ColumnConstraints minWidth="120"/>
+            <ColumnConstraints minWidth="180" hgrow="ALWAYS"/>
+        </columnConstraints>
+
+        <Label text="Canvas Name:" textFill="#b96221"
+               GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+
+        <TextField fx:id="nameField"
+                   promptText="Enter canvas name"
+                   GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+        <Label text="Canvas Width:" textFill="#b96221"
+               GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+        <TextField fx:id="widthField" text="850" prefWidth="180"
+                   GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+        <Label text="Canvas Height:" textFill="#b96221"
+               GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+        <TextField fx:id="heightField" text="600" prefWidth="180"
+                   GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+        <Label text="Background:" textFill="#b96221"
+               GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+        <ColorPicker fx:id="backgroundPicker" prefWidth="180"
+                     GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+    </GridPane>
+
+    <HBox alignment="CENTER" spacing="15">
+        <Button onAction="#applySettings"
+                text="Create"
+                prefWidth="110"
+                style="-fx-background-color: #eba370; -fx-background-radius: 10;"
+                textFill="WHITE">
+            <font>
+                <Font name="Candara" size="16"/>
+            </font>
+        </Button>
+
+        <Button onAction="#cancelSettings"
+                text="Cancel"
+                prefWidth="110"
+                style="-fx-background-color: #eba370; -fx-background-radius: 10;"
+                textFill="WHITE">
+            <font>
+                <Font name="Candara" size="16"/>
+            </font>
+        </Button>
+    </HBox>
+
+</VBox>
